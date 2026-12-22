@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret Santa – The Christmas Party</title>
+<style>
+:root{--green:#0d5038;--deep:#082d24;--red:#c92836;--gold:#ffd36b;--cream:#fff8e9}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#092b26;color:#fff;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:14px;padding:12px 18px;font-weight:800}
+.hero{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;background:linear-gradient(#061b2a66,#061b2acc),url('/static/secret-santa-home.png') center/cover}
+.hero-panel{max-width:620px;padding:26px;border:1px solid #ffffff55;border-radius:26px;background:#082d24d9;backdrop-filter:blur(8px);box-shadow:0 18px 60px #0008}
+h1{font-size:clamp(2.4rem,8vw,4.7rem);line-height:1;margin:0 0 12px;color:#ffd36b;text-shadow:0 4px 0 #7b281c}
+h2{margin:0 0 14px}.sub{color:#e7f4eb}.gold{background:linear-gradient(#ffe69b,#e9a92f);color:#4b2410}.red{background:linear-gradient(#f35b60,#b9172b);color:white}.green{background:#176747;color:white}.blue{background:#235e91;color:white}.ghost{background:#ffffff18;color:white;border:1px solid #ffffff44}
+.page{max-width:980px;margin:auto;padding:24px 16px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{font-weight:1000;font-size:1.3rem;color:var(--gold)}.tickets{background:#fff3d5;color:#59350b;padding:9px 14px;border-radius:99px;font-weight:900}
+.panel{background:#fffaf0;color:#18362a;border-radius:22px;padding:22px;box-shadow:0 12px 36px #0003;margin:16px 0}.muted{color:#60766b}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.tile{background:#fff;border:1px solid #e6e0d1;border-radius:18px;padding:18px}.tile .emoji{font-size:2rem}.field{width:100%;padding:13px;border:1px solid #cbd8cf;border-radius:12px;margin:7px 0 12px;background:white;color:#163529}.names{min-height:130px}.actions{display:flex;gap:10px;flex-wrap:wrap}.hidden{display:none!important}.notice{padding:12px 14px;border-radius:12px;background:#fff0c8;color:#65400b;margin:12px 0}.success{background:#dff6e7;color:#14532d}.error{background:#ffe1e1;color:#8a1720}.count{font-size:2rem;font-weight:950;color:#176747}.game-area{background:#e7f4eb;border-radius:16px;padding:16px;text-align:center}.game-button{font-size:1.3rem;margin:5px;background:#176747;color:white}.snow{position:fixed;top:-20px;color:white;pointer-events:none;z-index:5;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.2}}footer{text-align:center;color:#b8d2c3;padding:20px}
+</style></head>
+<body>
+<section id="home" class="hero">
+ <div class="hero-panel"><div style="font-size:2rem">🎄 ❄️ 🎁</div><h1>SECRET SANTA</h1><h2>THE CHRISTMAS PARTY</h2><p class="sub">Play mini-games. Team up. Discover your secret gift!</p><button class="gold" onclick="show('dashboard')">🎅 LET'S PLAY</button></div>
+</section>
+<main id="dashboard" class="page hidden">
+ <header class="top"><div class="brand">🎄 SECRET SANTA</div><div class="tickets">🎟️ <span id="ticketCount">5</span> tickets</div></header>
+ <section class="panel"><h2>Welcome to the Christmas party!</h2><p class="muted">Create a private lobby for your group or join one with a code from your host.</p>
+ <div class="grid"><div class="tile"><div class="emoji">🎁</div><h3>Create a lobby</h3><p class="muted">Add your guest list and get a secret code.</p><button class="red" onclick="show('create')">Create · 1 ticket</button></div>
+ <div class="tile"><div class="emoji">🔑</div><h3>Join a lobby</h3><p class="muted">Use the code shared by your host.</p><button class="green" onclick="show('join')">Join lobby</button></div>
+ <div class="tile"><div class="emoji">🕹️</div><h3>Christmas mini-games</h3><p class="muted">Play to earn more tickets.</p><button class="blue" onclick="show('games')">Play games</button></div></div></section>
+ <section class="panel"><h2>How it works</h2><p>1. Create a lobby and enter every participant's name. 2. Share the lobby code. 3. Everyone joins using their own name. 4. When all players are in, the host starts the draw. 5. Each player privately reveals their own recipient.</p></section>
+</main>
+<main id="create" class="page hidden"><header class="top"><div class="brand">🎄 CREATE LOBBY</div><button class="ghost" onclick="show('dashboard')">← Back</button></header>
+<section class="panel"><h2>Who's playing?</h2><p class="muted">Enter one name per line. Each name gets one seat. Use at least 2 names.</p><textarea id="guestNames" class="field names" placeholder="Bob&#10;Tom&#10;Georgia&#10;Harry"></textarea><div id="createMsg"></div><button class="red" onclick="createLobby()">🎟️ Create lobby · 1 ticket</button></section></main>
+<main id="join" class="page hidden"><header class="top"><div class="brand">🔑 JOIN LOBBY</div><button class="ghost" onclick="show('dashboard')">← Back</button></header>
+<section class="panel"><h2>Enter your lobby code</h2><input id="lobbyCode" class="field" maxlength="6" placeholder="6-character code" style="text-transform:uppercase"><input id="joinName" class="field" placeholder="Your name (as entered by host)"><div id="joinMsg"></div><button class="green" onclick="joinLobby()">Join Christmas party</button></section></main>
+<main id="lobby" class="page hidden"><header class="top"><div class="brand">🎄 YOUR LOBBY</div><button class="ghost" onclick="show('dashboard')">Home</button></header>
+<section class="panel"><h2>Lobby code: <strong id="roomCode"></strong></h2><p class="muted">Share this code with your players. Only the names entered by the host can claim a seat.</p><div class="count"><span id="joinedCount">0</span> / <span id="limitCount">0</span></div><div id="lobbyNames" class="notice"></div><div id="lobbyMsg"></div><div class="actions"><button class="green" onclick="refreshLobby()">↻ Refresh players</button><button class="red" id="startDrawBtn" onclick="startDraw()">🎁 Start Secret Santa draw</button><button class="gold" onclick="revealGift()">Reveal my secret gift</button></div><div id="giftMsg"></div></section></main>
+<main id="games" class="page hidden"><header class="top"><div class="brand">🕹️ CHRISTMAS ARCADE</div><button class="ghost" onclick="show('dashboard')">← Back</button></header>
+<section class="panel"><h2>Play mini-games and earn tickets!</h2><p class="muted">Each game can award tickets once per browser session. Earn tickets before creating another lobby.</p><div class="grid">
+<div class="tile"><div class="emoji">🎅🎁</div><h3>Santa's Gift Catch</h3><p class="muted">Catch 8 gifts before the timer ends.</p><button class="green" onclick="startCatch()">Play</button><div id="catchArea" class="game-area hidden"></div></div>
+<div class="tile"><div class="emoji">❄️⛄</div><h3>Snowball Target</h3><p class="muted">Hit the target 5 times.</p><button class="green" onclick="startSnowball()">Play</button><div id="snowArea" class="game-area hidden"></div></div>
+<div class="tile"><div class="emoji">🧠🎄</div><h3>Christmas Memory</h3><p class="muted">Find all matching pairs.</p><button class="green" onclick="startMemory()">Play</button><div id="memoryArea" class="game-area hidden"></div></div>
+</div></section></main>
+<footer>Made for a very merry Christmas 🎄</footer>
+<script>
+const $=id=>document.getElementById(id);
+let currentCode='', playerToken='', hostToken='';
+let tickets=Number(localStorage.getItem('ss_tickets')||5);
+let currentName='';
+function saveTickets(){localStorage.setItem('ss_tickets',tickets);$('ticketCount').textContent=tickets}
+function show(id){document.querySelectorAll('main,#home').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');if(id==='dashboard')saveTickets();if(id==='lobby')refreshLobby()}
+function msg(id,text,type='notice'){ $(id).innerHTML=`<div class="notice ${type}">${text}</div>`}
+async function api(url,options={}){let r=await fetch(url,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});let d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Something went wrong');return d}
+function copyCode(){navigator.clipboard?.writeText(currentCode)}
+async function createLobby(){
+ if(tickets<1){msg('createMsg','You need 1 ticket. Play a mini-game to earn one.','error');return}
+ let names=$('guestNames').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ try{let d=await api('/api/lobbies',{method:'POST',body:JSON.stringify({names})});tickets--;saveTickets();currentCode=d.code;hostToken=d.host_token;playerToken='';currentName='Host';openRoom(d.player_limit);msg('lobbyMsg','Lobby created! Share the code. Players must join using their listed names.','success');}
+ catch(e){msg('createMsg',e.message,'error')}
+}
+function openRoom(limit){$('roomCode').textContent=currentCode;$('limitCount').textContent=limit;show('lobby')}
+async function joinLobby(){
+ let code=$('lobbyCode').value.trim().toUpperCase(),name=$('joinName').value.trim();
+ try{let d=await api(`/api/lobbies/${code}/join`,{method:'POST',body:JSON.stringify({name})});currentCode=code;playerToken=d.token;hostToken='';currentName=d.name;openRoom(d.player_limit);msg('lobbyMsg',`Welcome, ${d.name}! You're in.`, 'success')}
+ catch(e){msg('joinMsg',e.message,'error')}
+}
+async function refreshLobby(){
+ if(!currentCode)return;
+ try{let d=await api(`/api/lobbies/${currentCode}/status`,{headers:{'X-Player-Token':playerToken}});$('joinedCount').textContent=d.player_count;$('limitCount').textContent=d.player_limit;$('lobbyNames').textContent=d.joined_names.length?'Joined: '+d.joined_names.join(', '):'Waiting for players to join…';
+ if(d.player_count>=d.player_limit)msg('lobbyMsg','Everyone has joined! The host can start the draw.','success');
+ }catch(e){msg('lobbyMsg',e.message,'error')}
+}
+async function startDraw(){try{let d=await api(`/api/lobbies/${currentCode}/start`,{method:'POST',body:JSON.stringify({host_token:hostToken})});msg('lobbyMsg',d.message,'success')}catch(e){msg('lobbyMsg',e.message,'error')}}
+async function revealGift(){if(!playerToken){msg('giftMsg','The host must join using their own name to receive a private assignment.','error');return}try{let d=await api(`/api/lobbies/${currentCode}/my-gift`,{headers:{'X-Player-Token':playerToken}});msg('giftMsg',`🎁 Your secret person is: <strong>${escapeHtml(d.your_gift_recipient)}</strong>. Keep it secret!`,'success')}catch(e){msg('giftMsg',e.message,'error')}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function award(key,n){let used=JSON.parse(localStorage.getItem('ss_games')||'{}');if(used[key])return false;used[key]=true;localStorage.setItem('ss_games',JSON.stringify(used));tickets+=n;saveTickets();return true}
+let catchScore=0,catchTimer;
+function startCatch(){let a=$('catchArea');a.classList.remove('hidden');catchScore=0;let left=15;a.innerHTML=`<h3>Catch 8 presents!</h3><p>Time: <b id="ctime">15</b>s · Caught: <b id="cscore">0</b>/8</p><button class="game-button" id="giftTap">🎁 CATCH!</button>`;clearInterval(catchTimer);$('giftTap').onclick=()=>{$('cscore').textContent=++catchScore;if(catchScore>=8)finishCatch(true)};catchTimer=setInterval(()=>{left--;$('ctime').textContent=left;if(left<=0)finishCatch(catchScore>=8)},1000)}
+function finishCatch(win){clearInterval(catchTimer);$('catchArea').innerHTML=win?(award('catch',2)?'🎉 You won 2 tickets!':'You already claimed this game reward.'):'Time up! Try again next time.'}
+let snowScore=0;
+function startSnowball(){let a=$('snowArea');a.classList.remove('hidden');snowScore=0;a.innerHTML=`<h3>Hit the snowman 5 times!</h3><p>Hits: <b id="sscore">0</b>/5</p><button class="game-button" id="snowTap">⛄ THROW SNOWBALL</button>`;$('snowTap').onclick=()=>{$('sscore').textContent=++snowScore;if(snowScore>=5){a.innerHTML=award('snow',2)?'☃️ Bullseye! You earned 2 tickets!':'You already claimed this game reward.'}}}
+let memFirst=null,memPairs=0,memLock=false;
+function startMemory(){let a=$('memoryArea');a.classList.remove('hidden');memFirst=null;memPairs=0;memLock=false;let vals=['🎄','🎁','⭐','⛄','🎄','🎁','⭐','⛄'].sort(()=>Math.random()-.5);a.innerHTML='<h3>Match the Christmas pairs</h3><div id="memGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div><p id="memStatus">Find all 4 pairs.</p>';vals.forEach((v,i)=>{let b=document.createElement('button');b.className='game-button';b.textContent='❔';b.dataset.value=v;b.onclick=()=>{if(memLock||b.textContent!=='❔')return;b.textContent=v;if(!memFirst){memFirst=b;return}if(memFirst.dataset.value===v){memPairs++;memFirst.disabled=true;b.disabled=true;memFirst=null;if(memPairs===4){$('memStatus').textContent=award('memory',3)?'🎉 Perfect! You earned 3 tickets!':'You already claimed this game reward.'}}else{let prev=memFirst;memFirst=null;memLock=true;setTimeout(()=>{prev.textContent='❔';b.textContent='❔';memLock=false},650)}};$('memGrid').appendChild(b)})}
+saveTickets();
+setInterval(()=>{if(Math.random()<.55){let s=document.createElement('div');s.className='snow';s.textContent='❄';s.style.left=Math.random()*100+'vw';s.style.animationDuration=(5+Math.random()*6)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),11000)}},500);
+</script></body></html>
